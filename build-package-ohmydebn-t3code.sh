@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="0.1.7"
+VERSION="0.1.10"
 # Packaging revision: bump it when only this script's packaging changes
 # (so apt sees an upgrade), and reset it to 1 for a new upstream VERSION.
 REVISION="1"
@@ -31,7 +31,9 @@ enter_work_dir
 # architecture, so instead we unsquashfs its payload directly: the squashfs
 # image starts right after the ELF runtime, at e_shoff + e_shentsize * e_shnum.
 # Checksums come from the electron-updater latest-linux*.yml files, since
-# SHA256SUMS only covers the tarballs.
+# SHA256SUMS only covers the tarballs. From 0.1.10 the AppImages' names
+# carry no version, so the .yml's own version line is checked too: it
+# says which release the checksum (and so the AppImage) belongs to.
 declare -A GH_ARCH=(
   [amd64]="x86_64"
   [arm64]="arm64"
@@ -54,13 +56,17 @@ EOF
 }
 
 for ARCHITECTURE in amd64 arm64; do
-  APPIMAGE="T3-Code-${VERSION}-${GH_ARCH[${ARCHITECTURE}]}.AppImage"
+  APPIMAGE="T3-Code-${GH_ARCH[${ARCHITECTURE}]}.AppImage"
   YML="${UPDATER_YML[${ARCHITECTURE}]}"
 
   echo
   echo "Downloading ${ARCHITECTURE} AppImage"
   wget -q "https://github.com/${REPO}/releases/download/v${VERSION}/${APPIMAGE}"
   wget -q "https://github.com/${REPO}/releases/download/v${VERSION}/${YML}"
+  if [ "$(awk '$1 == "version:" {print $2; exit}' "${YML}")" != "${VERSION}" ]; then
+    echo "${YML} is not for version ${VERSION}" >&2
+    exit 1
+  fi
   EXPECTED=$(awk -v f="${APPIMAGE}" '$1 == "-" && $2 == "url:" && $3 == f {found = 1; next} found && $1 == "sha512:" {print $2; exit}' "${YML}")
   ACTUAL=$(openssl dgst -sha512 -binary "${APPIMAGE}" | base64 -w0)
   if [ -z "${EXPECTED}" ] || [ "${EXPECTED}" != "${ACTUAL}" ]; then
