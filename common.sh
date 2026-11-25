@@ -46,13 +46,30 @@ wget() {
   return "${status}"
 }
 
+# After a GitHub API request failed: says so when the reason is GitHub's
+# limit on requests without a login (60 an hour per address), which a
+# day's builds plus checking releases can use up. The failure alone shows
+# only wget's exit 8 and the release's address, which looks like a
+# missing release. Asking for the limit doesn't count against it.
+github_rate_limit_note() {
+  local limit remaining reset
+  limit=$(command wget -q -O - --timeout=10 --tries=1 https://api.github.com/rate_limit 2>/dev/null) || return 0
+  read -r remaining reset < <(jq -r '.rate | "\(.remaining) \(.reset)"' <<<"${limit}" 2>/dev/null) || return 0
+  if [[ "${remaining}" == 0 && "${reset}" =~ ^[0-9]+$ ]]; then
+    echo "GitHub's API limit for this machine is used up (60 requests an hour without a login). It resets at $(date -d "@${reset}" '+%-I:%M %p'); build again then." >&2
+  fi
+}
+
 # Download a GitHub release asset into the current directory and check it
 # against the sha256 digest GitHub publishes for it.
 # Usage: download_verified <owner/repo> <tag> <asset>
 download_verified() {
-  local repo="$1" tag="$2" asset="$3" digest
-  digest=$(wget -q -O - "https://api.github.com/repos/${repo}/releases/tags/${tag}" |
-    jq -r --arg name "${asset}" '.assets[] | select(.name == $name) | .digest')
+  local repo="$1" tag="$2" asset="$3" release digest
+  if ! release=$(wget -q -O - "https://api.github.com/repos/${repo}/releases/tags/${tag}"); then
+    github_rate_limit_note
+    exit 1
+  fi
+  digest=$(jq -r --arg name "${asset}" '.assets[] | select(.name == $name) | .digest' <<<"${release}")
   if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
     echo "No sha256 digest published for ${repo} ${tag} ${asset}" >&2
     exit 1
