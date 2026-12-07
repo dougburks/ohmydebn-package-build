@@ -228,7 +228,12 @@ clone_pinned() {
 ZIG_VERSION="0.16.0"
 ZIG_SHA256="70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00"
 
-# Put the pinned Zig on PATH, with its cache in WORK_DIR.
+# Put the pinned Zig on PATH. Its cache stays where Zig keeps it by
+# default (~/.cache/zig), not in WORK_DIR: Ghostty's build fetches its own
+# dependencies (some from Codeberg, which has outages), and a cache that
+# outlives the build fetches each once. Zig checks each download against
+# the hash pinned in Ghostty's build.zig.zon and files it under that
+# hash, so the cache holds only what passed that check.
 # Usage: use_zig
 use_zig() {
   local name="zig-x86_64-linux-${ZIG_VERSION}"
@@ -240,7 +245,6 @@ use_zig() {
     rm -f "${WORK_DIR}/${name}.tar.xz"
   fi
   export PATH="${WORK_DIR}/${name}:${PATH}"
-  export ZIG_GLOBAL_CACHE_DIR="${WORK_DIR}/zig-cache"
 }
 
 # Name the package and the version this build makes, before it downloads
