@@ -17,6 +17,7 @@ URL="https://github.com/${REPO}"
 # Codex tags releases as rust-vX.Y.Z (the old TypeScript CLI used plain vX.Y.Z).
 TAG="rust-v${VERSION}"
 
+package_version "${PACKAGE_NAME}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}*.deb
 enter_work_dir
 

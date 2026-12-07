@@ -13,6 +13,7 @@ DESC="Retro terminal music player inspired by Winamp"
 REPO="bjarneo/${NAME}"
 URL="https://github.com/${REPO}"
 
+package_version "${NAME}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${NAME}*.deb
 enter_work_dir
 

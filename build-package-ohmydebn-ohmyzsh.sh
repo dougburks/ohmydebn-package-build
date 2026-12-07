@@ -24,6 +24,7 @@ VERSION="0+git${OMZ_DATE}.${OMZ_COMMIT:0:7}"
 REVISION="1"
 PACKAGE="ohmydebn-ohmyzsh"
 
+package_version "${PACKAGE}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 enter_work_dir
 

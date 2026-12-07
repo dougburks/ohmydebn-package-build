@@ -10,6 +10,7 @@ PACKAGE_NAME="ohmydebn-grok-build"
 URL="https://x.ai/cli"
 INSTALL_DIR="/usr/lib/${PACKAGE_NAME}"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}*.deb
 enter_work_dir
 

@@ -8,6 +8,7 @@ VERSION="1.0.0"
 # Bumped whenever the same version is rebuilt with changes, so apt
 # upgrades existing installs. 1: files no longer group-writable.
 REVISION="1"
+package_version "${PACKAGE}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 stage_checkout "${GIT_ROOT}/ohmydebn-templates" ohmydebn-templates
 

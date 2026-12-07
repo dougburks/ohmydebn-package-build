@@ -10,6 +10,7 @@ VERSION="3.5.1"
 # keep each file small for GitHub Pages; this one takes over the other two
 # (Replaces moves their files, Conflicts makes apt remove them).
 OLD_PACKAGES=(ohmydebn-caskaydiamononerdfontmono ohmydebn-caskaydiamononerdfontpropo)
+package_version "${PACKAGE}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 # Their old debs too, so promoting staging to stable doesn't bring them back.
 for OLD in "${OLD_PACKAGES[@]}"; do

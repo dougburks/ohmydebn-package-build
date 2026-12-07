@@ -20,6 +20,8 @@ TREE_SITTER_VERSION=$(sed -n 's/^TREE_SITTER_VERSION="\(.*\)"$/\1/p' "${BUILD_DI
 NVIM_MINOR=${NVIM_VERSION%.*}
 NVIM_NEXT_MINOR="${NVIM_MINOR%.*}.$((${NVIM_MINOR#*.} + 1))"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
+
 # Every plugin, parser and Mason tool a user's LazyVim needs, installed ahead
 # of time so Neovim downloads nothing: nvim.sh copies this tree into each
 # user's ~/.config/nvim and ~/.local/share/nvim, where lazy.nvim, Mason and

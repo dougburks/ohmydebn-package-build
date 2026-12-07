@@ -18,6 +18,7 @@ declare -A SHA256=(
   [arm64]="d08d03e49194c03796953e7739d46f4311513c7656571aa44724693398d51651"
 )
 
+package_version "${NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${NAME}*.deb
 enter_work_dir
 

@@ -10,6 +10,7 @@ REPO="anomalyco/${NAME}"
 URL="https://github.com/${REPO}"
 PACKAGE_NAME="ohmydebn-opencode-cli"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}*.deb
 enter_work_dir
 

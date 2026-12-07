@@ -169,6 +169,20 @@ require_omarchy_checkout() {
   fi
 }
 
+# Name the package and the version this build makes, before it downloads
+# or removes anything. With PRINT_PACKAGE_VERSION=1 it prints
+# "<package> <version>" and stops there: build-changed-packages.sh asks,
+# and skips a package testing already has at that version, since a
+# rebuild would publish different bytes under a version apt has seen.
+# The version may be a glob (LocalSend's ends in upstream's build number).
+# Usage: package_version <package> <version>
+package_version() {
+  if [[ "${PRINT_PACKAGE_VERSION:-}" == 1 ]]; then
+    echo "$1 $2"
+    exit 0
+  fi
+}
+
 # Switch to WORK_DIR for downloads and extracted files.
 enter_work_dir() {
   cd "${WORK_DIR}" || exit 1

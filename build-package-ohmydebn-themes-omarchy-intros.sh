@@ -56,6 +56,7 @@ EXCLUDED_INTROS=(
   "lumon/backgrounds/intros/02-opinions-equally.mp4" # "OMARCHY - Enjoy Each Opinion Equally"
 )
 
+package_version "${PACKAGE}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 enter_work_dir
 

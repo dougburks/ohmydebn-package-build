@@ -8,6 +8,7 @@ REPO="herdrdev/herdr"
 URL="https://github.com/${REPO}"
 PACKAGE_NAME="herdr"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}_*.deb
 enter_work_dir
 

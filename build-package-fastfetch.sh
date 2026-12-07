@@ -6,6 +6,7 @@ VERSION="2.72.0"
 PACKAGE_NAME="fastfetch"
 REPO="fastfetch-cli/fastfetch"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}_*.deb
 enter_work_dir
 

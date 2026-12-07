@@ -16,6 +16,7 @@ REPO="${AUTHOR}/${NAME}"
 URL="https://github.com/${REPO}"
 INSTALL_DIR="/usr/lib/${PACKAGE_NAME}"
 
+package_version "${PACKAGE_NAME}" "${PACKAGE_VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}*.deb
 enter_work_dir
 

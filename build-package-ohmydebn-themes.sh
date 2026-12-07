@@ -13,6 +13,7 @@ VERSION="4.0.0"
 # instead of the grin. 5: no intros: ohmydebn-theme-intro-play now draws
 # that light intro live for any background without a clip of its own.
 REVISION="5"
+package_version "${PACKAGE}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 stage_checkout "${GIT_ROOT}/ohmydebn/themes" themes
 

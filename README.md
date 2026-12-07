@@ -31,7 +31,7 @@ The staging directory is not a scratch area: `upload-to-repo-stable.sh` includes
 
 ## Workflow
 
-1. Build a package, add it to the testing repo, and publish the testing repo: `~/git/ohmydebn-package-build/build-package-<name>.sh`
+1. Build a package, add it to the testing repo, and publish the testing repo: `~/git/ohmydebn-package-build/build-package-<name>.sh`. To build every package whose build script changed since the last OhMyDebn release (uncommitted edits included) and publish the testing repo once at the end, run `build-changed-packages.sh` instead: `--list` shows what it would build, and `--help` explains the rest. It leaves out `ohmydebn` itself, which is built from the release commit, and any package the testing repo already has at the version its script builds: rebuilding it would publish different bytes under a version apt has already seen, so raise the script's `REVISION` to ship a change to the package. Each build script names that version on its `package_version` line (see `common.sh`), before it downloads or removes anything; a script without one is built as before.
 2. Promote everything in the staging directory to stable and publish it: `upload-to-repo-stable.sh`
 
 Set `SKIP_UPLOAD=1` on either step to update the local repo without syncing to R2.
@@ -57,4 +57,4 @@ The repo signing key is never put in R2, this bucket included: anyone with acces
 
 ## Tests
 
-`tests/test-require-omarchy-checkout.sh` tests the Omarchy checkout check, and `tests/test-stage-checkout.sh` the uncommitted-changes check. Both use scratch git repositories and touch nothing else. `tests/test-upload-stable-arches.sh` tests `upload-to-repo-stable.sh`'s architecture check against a scratch repo, with uploading off. `tests/test-wget.sh` tests that a failed download names its URL, and that a release lookup GitHub refuses for its hourly limit says so, with a stand-in wget. `tests/test-reprepro-backup.sh` tests that an upload backs up `conf/` and `db/` to the private bucket and asks the rclone password once, with a stand-in rclone.
+`tests/test-require-omarchy-checkout.sh` tests the Omarchy checkout check (including a tag moved off its pinned commit), `tests/test-build-changed-packages.sh` tests which packages `build-changed-packages.sh` picks and in what order, and that it leaves out what testing already has, with stand-in build scripts and reprepro, and `tests/test-stage-checkout.sh` the uncommitted-changes check. Both use scratch git repositories and touch nothing else. `tests/test-upload-stable-arches.sh` tests `upload-to-repo-stable.sh`'s architecture check against a scratch repo, with uploading off. `tests/test-wget.sh` tests that a failed download names its URL, and that a release lookup GitHub refuses for its hourly limit says so, with a stand-in wget. `tests/test-reprepro-backup.sh` tests that an upload backs up `conf/` and `db/` to the private bucket and asks the rclone password once, with a stand-in rclone.

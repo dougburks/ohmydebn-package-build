@@ -6,6 +6,7 @@ VERSION="2.0.2"
 PACKAGE_NAME="gum"
 REPO="charmbracelet/gum"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}_*.deb
 enter_work_dir
 

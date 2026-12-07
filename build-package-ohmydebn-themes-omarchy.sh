@@ -44,6 +44,7 @@ STAGE="${WORK_DIR}/themes"
 
 require_omarchy_checkout "${GIT_ROOT}/omarchy"
 
+package_version "${PACKAGE}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 # The old theme packages' debs too, so promoting staging to stable doesn't
 # bring them back.

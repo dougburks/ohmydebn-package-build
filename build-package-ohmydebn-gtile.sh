@@ -6,6 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 PACKAGE="ohmydebn-gtile"
 SOURCE_DIR="${GIT_ROOT}/gTile-OhMyDebn"
 VERSION=$(jq -r '.version' "${SOURCE_DIR}/metadata.json")
+package_version "${PACKAGE}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 stage_checkout "${SOURCE_DIR}" gtile
 

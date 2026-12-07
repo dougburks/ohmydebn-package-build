@@ -28,6 +28,7 @@ if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 1
 fi
 
+package_version "${PACKAGE_NAME}" "${VERSION}+ohmydebn${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}_*.deb
 enter_work_dir
 

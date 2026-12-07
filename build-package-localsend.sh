@@ -8,6 +8,8 @@ AUTHOR="localsend"
 NAME="localsend"
 REPO="${AUTHOR}/${NAME}"
 
+# Upstream's version adds its build number (1.19.0+65).
+package_version "${NAME}" "${VERSION}+*"
 rm -f "${STAGING_DIR}"/LocalSend*.deb
 enter_work_dir
 

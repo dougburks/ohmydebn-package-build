@@ -31,6 +31,8 @@ DESC="Terminal text effects as a single static binary"
 REPO="${AUTHOR}/${NAME}"
 URL="https://github.com/${REPO}"
 
+package_version "${NAME}" "${VERSION}-${REVISION}"
+
 # The shell completions come from running the amd64 binary (below), so this
 # runs on amd64 only, as the arm64 cross-build already assumes.
 if [ "$(dpkg --print-architecture)" != "amd64" ]; then

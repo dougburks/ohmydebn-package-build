@@ -15,6 +15,7 @@ PACKAGE_NAME="ohmydebn-${NAME}"
 REPO="${AUTHOR}/${NAME}"
 URL="https://github.com/${REPO}"
 
+package_version "${PACKAGE_NAME}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}*.deb
 enter_work_dir
 

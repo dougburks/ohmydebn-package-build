@@ -15,6 +15,7 @@ DESC="Terminal speed test: latency, download, upload and bufferbloat"
 REPO="bjarneo/${NAME}"
 URL="https://github.com/${REPO}"
 
+package_version "${NAME}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${NAME}_*.deb
 enter_work_dir
 

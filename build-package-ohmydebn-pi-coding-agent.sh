@@ -11,6 +11,7 @@ PACKAGE_NAME="ohmydebn-pi-coding-agent"
 REPO="${AUTHOR}/${NAME}"
 URL="https://github.com/${REPO}"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}*.deb
 enter_work_dir
 

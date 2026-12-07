@@ -14,6 +14,7 @@ URL="https://neovim.io"
 INSTALL_DIR="/usr/lib/${PACKAGE_NAME}"
 LIBEXEC_DIR="/usr/libexec/${PACKAGE_NAME}"
 
+package_version "${PACKAGE_NAME}" "${VERSION}-${REVISION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}_*.deb
 enter_work_dir
 

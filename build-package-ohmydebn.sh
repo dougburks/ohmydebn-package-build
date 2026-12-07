@@ -5,6 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 PACKAGE="ohmydebn"
 VERSION=$(cat "${GIT_ROOT}/ohmydebn/VERSION")
+package_version "${PACKAGE}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE}_*.deb
 
 # Pre-build the menu search cache so even the very first launch after

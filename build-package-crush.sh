@@ -11,6 +11,7 @@ VERSION="0.104.0"
 PACKAGE_NAME="crush"
 REPO="charmbracelet/crush"
 
+package_version "${PACKAGE_NAME}" "${VERSION}"
 rm -f "${STAGING_DIR}"/${PACKAGE_NAME}_*.deb
 enter_work_dir
 
