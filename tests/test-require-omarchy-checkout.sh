@@ -2,7 +2,8 @@
 #
 # Tests for require_omarchy_checkout in common.sh, which both Omarchy theme
 # build scripts run before packaging anything from the omarchy checkout:
-# it must be at OMARCHY_THEMES_TAG with nothing in themes/ changed or added.
+# it must be at OMARCHY_THEMES_TAG, still OMARCHY_THEMES_COMMIT, with nothing
+# in themes/ changed or added.
 # Without it, a `git pull` there was quietly packaged. Each case is a
 # scratch git repository standing in for the checkout; STAGING_DIR points
 # into scratch space so sourcing common.sh touches nothing real.
@@ -17,12 +18,15 @@ PASS=0
 FAIL=0
 
 # Prints the check's exit status and its error output, from a fresh shell
-# each time (it exits on failure, and common.sh sets its own traps).
+# each time (it exits on failure, and common.sh sets its own traps). The
+# scratch repository's commits have their own hashes, so the pinned commit
+# is the one RELEASE_COMMIT names (the release commit unless a case says).
 check() {
   STAGING_DIR="${SCRATCH}/staging" bash -c '
     source "$1/../common.sh"
+    OMARCHY_THEMES_COMMIT="$3"
     require_omarchy_checkout "$2"
-  ' _ "${TESTS_DIR}" "$1" 2>&1
+  ' _ "${TESTS_DIR}" "$1" "${RELEASE_COMMIT}" 2>&1
   echo "exit $?"
 }
 
@@ -54,9 +58,11 @@ echo one >"${REPO}/themes/nord/backgrounds/1-city.png"
 git -C "${REPO}" add -A
 git -C "${REPO}" commit -qm release
 git -C "${REPO}" tag "${TAG}"
+RELEASE_COMMIT=$(git -C "${REPO}" rev-parse HEAD)
 echo two >"${REPO}/themes/nord/backgrounds/1-city.webp"
 git -C "${REPO}" add -A
 git -C "${REPO}" commit -qm later
+LATER_COMMIT=$(git -C "${REPO}" rev-parse HEAD)
 
 echo "=== require_omarchy_checkout (${TAG}) ==="
 
@@ -76,6 +82,15 @@ rm "${REPO}/themes/nord/backgrounds/2-extra.webp"
 echo notes >"${REPO}/NOTES.txt"
 expect "a change outside themes/: passes" 0 "" "$(check "${REPO}")"
 rm "${REPO}/NOTES.txt"
+
+# The tag moved to another commit after the pinned one was reviewed (a
+# re-pushed tag): the checkout follows the tag, so it's at the tag, but
+# not at the pinned commit.
+git -C "${REPO}" tag -f "${TAG}" "${LATER_COMMIT}" >/dev/null
+git -C "${REPO}" checkout -q "${TAG}"
+expect "the tag moved off the pinned commit: stops, saying to review" 1 "is no longer ${RELEASE_COMMIT}" "$(check "${REPO}")"
+git -C "${REPO}" tag -f "${TAG}" "${RELEASE_COMMIT}" >/dev/null
+git -C "${REPO}" checkout -q "${TAG}"
 
 git -C "${REPO}" tag -d "${TAG}" >/dev/null
 expect "the tag not fetched: stops, saying to fetch" 1 "fetch --tags" "$(check "${REPO}")"

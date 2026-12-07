@@ -28,6 +28,10 @@ if [[ "${OMARCHY_TAG}" != "${OMARCHY_THEMES_TAG}" ]]; then
   echo "OMARCHY_TAG (${OMARCHY_TAG}) isn't OMARCHY_THEMES_TAG in common.sh (${OMARCHY_THEMES_TAG})" >&2
   exit 1
 fi
+if [[ "${OMARCHY_COMMIT}" != "${OMARCHY_THEMES_COMMIT}" ]]; then
+  echo "OMARCHY_COMMIT (${OMARCHY_COMMIT}) isn't OMARCHY_THEMES_COMMIT in common.sh (${OMARCHY_THEMES_COMMIT})" >&2
+  exit 1
+fi
 # The Omarchy version the clips come from, with ~ so 4.5.0~rc3 sorts below
 # a later 4.5.0.
 VERSION="4.5.0"

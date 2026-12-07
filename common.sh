@@ -111,8 +111,11 @@ stage_checkout() {
 # release candidate's renamed backgrounds and replaced themes, say). The
 # intros package checks it too: it ships a clip only for a background this
 # release has. To move to a new release, check out its tag in the omarchy
-# checkout and change this.
+# checkout and change both: the commit pins the content (git checks every
+# object against its hash), since a tag can be moved or re-pushed after
+# the theme diff it points at was reviewed.
 OMARCHY_THEMES_TAG="v4.5.0"
+OMARCHY_THEMES_COMMIT="ac2690cd7be4f47e4a255f5e2e78d904d436b068"
 
 # Images that say "Omarchy", which would confuse OhMyDebn users, aren't
 # shipped: the backgrounds showing the OMARCHY wordmark (all named
@@ -139,13 +142,19 @@ EXCLUDED_BACKGROUNDS=(
 # shellcheck disable=SC2034 # used by the scripts that source this
 EXCLUDED_THEMES=(starship)
 
-# Stop unless the omarchy checkout is at OMARCHY_THEMES_TAG, with nothing in
-# themes/ changed or added since.
+# Stop unless the omarchy checkout is at OMARCHY_THEMES_TAG, which must
+# still be OMARCHY_THEMES_COMMIT, with nothing in themes/ changed or added
+# since.
 # Usage: require_omarchy_checkout <omarchy checkout dir>
 require_omarchy_checkout() {
   local dir="$1" tag_commit
   if ! tag_commit=$(git -C "${dir}" rev-parse -q --verify "refs/tags/${OMARCHY_THEMES_TAG}^{commit}"); then
     echo "${dir} has no tag ${OMARCHY_THEMES_TAG}; run: git -C ${dir} fetch --tags" >&2
+    exit 1
+  fi
+  if [[ "${tag_commit}" != "${OMARCHY_THEMES_COMMIT}" ]]; then
+    echo "${OMARCHY_THEMES_TAG} is no longer ${OMARCHY_THEMES_COMMIT} but ${tag_commit};" >&2
+    echo "review what changed in themes/ before updating OMARCHY_THEMES_COMMIT in common.sh" >&2
     exit 1
   fi
   if [[ "$(git -C "${dir}" rev-parse HEAD)" != "${tag_commit}" ]]; then

@@ -49,7 +49,7 @@ The repo signing key is never put in R2, this bucket included: anyone with acces
 
 ## Omarchy themes
 
-`build-package-ohmydebn-themes-omarchy.sh` packages the themes from the `omarchy/` checkout. `build-package-ohmydebn-themes-omarchy-intros.sh` takes its clips from a pinned commit of its own (`OMARCHY_TAG` and `OMARCHY_COMMIT` there), but ships only those whose background the themes package has, which it reads from the same checkout. Both stop unless the checkout is at `OMARCHY_THEMES_TAG` in `common.sh` with nothing under `themes/` changed. To move to a new Omarchy release: `git -C ~/git/omarchy fetch --tags`, check out the new tag there, update `OMARCHY_THEMES_TAG` (and the intros script's pin, if its clips change), and rebuild both packages.
+`build-package-ohmydebn-themes-omarchy.sh` packages the themes from the `omarchy/` checkout. `build-package-ohmydebn-themes-omarchy-intros.sh` takes its clips from a pinned commit of its own (`OMARCHY_TAG` and `OMARCHY_COMMIT` there), but ships only those whose background the themes package has, which it reads from the same checkout. Both stop unless the checkout is at `OMARCHY_THEMES_TAG` in `common.sh`, that tag is still `OMARCHY_THEMES_COMMIT` (a tag can be moved after its diff was reviewed), and nothing under `themes/` is changed; the intros script's pin must be the same tag and commit. To move to a new Omarchy release: `git -C ~/git/omarchy fetch --tags`, check out the new tag there, review the theme diff (see "Updating the Omarchy themes" in ohmydebn's `AGENTS.md`), update `OMARCHY_THEMES_TAG` and `OMARCHY_THEMES_COMMIT` and the intros script's pin, and rebuild both packages.
 
 ## Oh My Zsh
 
