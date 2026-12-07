@@ -4,7 +4,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 # The Omarchy release the themes come from (OMARCHY_THEMES_TAG, in
-# common.sh), checked against the omarchy checkout below. A pre-release's
+# common.sh), checked against the omarchy checkout below. Their backgrounds
+# come from omarchy-themes-backgrounds at OMARCHY_BACKGROUNDS_TAG; a new tag
+# of that alone is shipped by raising REVISION. A pre-release's
 # - becomes ~ (4.5.0-rc3 -> 4.5.0~rc3), so it sorts below the final 4.5.0
 # (with a -, it would sort above it).
 VERSION="${OMARCHY_THEMES_TAG#v}"
@@ -14,6 +16,7 @@ VERSION="${VERSION/-/\~}"
 # Back to 1 for each new Omarchy release. Under 4.0.0: 3, files no longer
 # group-writable; 4, one package for all the themes. Under 4.5.0~rc3: 2,
 # without Omarchy's original intro clips; 3, without Tokyo Night's Liftoff.
+# Under 4.6.0: the backgrounds from omarchy-themes-backgrounds v2026.12.01.
 REVISION="1"
 PACKAGE="ohmydebn-themes-omarchy"
 OMARCHY_THEMES_DIR="${GIT_ROOT}/omarchy/themes"
@@ -52,6 +55,11 @@ for OLD in "${OLD_PACKAGES[@]}"; do
   rm -f "${STAGING_DIR}"/${OLD}_*.deb
 done
 
+enter_work_dir
+BACKGROUNDS="${WORK_DIR}/omarchy-themes-backgrounds"
+clone_omarchy_assets omarchy-themes-backgrounds "${OMARCHY_BACKGROUNDS_TAG}" \
+  "${OMARCHY_BACKGROUNDS_COMMIT}" "${BACKGROUNDS}"
+
 mkdir -p "${STAGE}"
 for dir in "${OMARCHY_THEMES_DIR}"/*/; do
   THEME="$(basename "$dir")"
@@ -61,10 +69,16 @@ for dir in "${OMARCHY_THEMES_DIR}"/*/; do
   fi
   echo "Working on $THEME"
   cp -a "${OMARCHY_THEMES_DIR}/${THEME}" "${STAGE}/"
-  # Omarchy 4.5 keeps its intro clips in the themes (backgrounds/intros),
-  # as H.264 .mp4 files. They ship re-encoded, and checked for the
-  # wordmark, in ohmydebn-themes-omarchy-intros, so not here as well.
-  rm -rf "${STAGE}/${THEME}/backgrounds/intros"
+  # Each theme's backgrounds go where Omarchy itself installs them (and
+  # where they were up to 4.5): <theme>/backgrounds/<file>. OhMyDebn has
+  # no background generated from the palette, as Omarchy gives a theme
+  # without any, so every theme needs some.
+  if [ ! -d "${BACKGROUNDS}/${THEME}" ]; then
+    echo "${THEME} has no backgrounds in omarchy-themes-backgrounds ${OMARCHY_BACKGROUNDS_TAG}" >&2
+    exit 1
+  fi
+  mkdir -p "${STAGE}/${THEME}/backgrounds"
+  cp -a "${BACKGROUNDS}/${THEME}/." "${STAGE}/${THEME}/backgrounds/"
   {
     find "${STAGE}/${THEME}/backgrounds" -type f -iname '*omarchy*' 2>/dev/null
     find "${STAGE}/${THEME}" -maxdepth 1 -type f \( -name unlock.png -o -name preview-unlock.png \)
@@ -75,7 +89,7 @@ for dir in "${OMARCHY_THEMES_DIR}"/*/; do
     echo "  not shipped: ${f#"${STAGE}"/}"
     rm "$f"
   done
-  if [ -d "${STAGE}/${THEME}/backgrounds" ] && [ -z "$(ls -A "${STAGE}/${THEME}/backgrounds")" ]; then
+  if [ -z "$(ls -A "${STAGE}/${THEME}/backgrounds")" ]; then
     echo "${THEME} would ship no backgrounds" >&2
     exit 1
   fi

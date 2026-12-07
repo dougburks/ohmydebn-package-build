@@ -109,13 +109,23 @@ stage_checkout() {
 # from the omarchy checkout next to this repo as it stands, so without this
 # a `git pull` there quietly packaged whatever its branch had reached (a
 # release candidate's renamed backgrounds and replaced themes, say). The
-# intros package checks it too: it ships a clip only for a background this
+# intros package checks it too: it ships clips only for the themes this
 # release has. To move to a new release, check out its tag in the omarchy
 # checkout and change both: the commit pins the content (git checks every
 # object against its hash), since a tag can be moved or re-pushed after
 # the theme diff it points at was reviewed.
-OMARCHY_THEMES_TAG="v4.5.0"
-OMARCHY_THEMES_COMMIT="ac2690cd7be4f47e4a255f5e2e78d904d436b068"
+OMARCHY_THEMES_TAG="v4.6.0"
+OMARCHY_THEMES_COMMIT="1b37ae97a9c2f52ed8ad156182f6b6505175d10e"
+# Since Omarchy 4.6 the backgrounds aren't in the omarchy repo but in
+# omacom/omarchy-themes-backgrounds (<theme>/<file>), released on its own
+# with date tags. The themes package ships them from this tag and commit,
+# and the intros package ships a clip only for a background it has.
+# shellcheck disable=SC2034 # used by the scripts that source this
+OMARCHY_BACKGROUNDS_TAG="v2026.12.01"
+# shellcheck disable=SC2034 # used by the scripts that source this
+OMARCHY_BACKGROUNDS_COMMIT="9296ce85bd77913e15ec20176d72e6d57d698295"
+# Where Omarchy's repositories are cloned from (tests point it elsewhere).
+: "${OMARCHY_GIT_BASE:=https://github.com/omacom}"
 
 # Images that say "Omarchy", which would confuse OhMyDebn users, aren't
 # shipped: the backgrounds showing the OMARCHY wordmark (all named
@@ -139,8 +149,12 @@ EXCLUDED_BACKGROUNDS=(
 # redistribute them. The theme they come from (erikrjohansson/omarchy-
 # starship-to-orbit-theme) took them from SpaceX's account on X, and its
 # notices say "SpaceX retains all rights to the original photographs."
+#
+# Anduril BlueChip is Anduril's own company theme: its backgrounds and intro
+# are Anduril's imagery (its Fury aircraft among them), and Omarchy offers it
+# only on Anduril's hardware (the theme's hardware file says so).
 # shellcheck disable=SC2034 # used by the scripts that source this
-EXCLUDED_THEMES=(starship)
+EXCLUDED_THEMES=(starship anduril-bluechip)
 
 # Stop unless the omarchy checkout is at OMARCHY_THEMES_TAG, which must
 # still be OMARCHY_THEMES_COMMIT, with nothing in themes/ changed or added
@@ -165,6 +179,24 @@ require_omarchy_checkout() {
   if [[ -n "$(git -C "${dir}" status --porcelain --untracked-files=all -- themes)" ]]; then
     echo "${dir}/themes has changes not in ${OMARCHY_THEMES_TAG}:" >&2
     git -C "${dir}" status --short --untracked-files=all -- themes >&2
+    exit 1
+  fi
+}
+
+# Clone one of Omarchy's asset repositories (omarchy-themes-backgrounds,
+# omarchy-themes-intros) at its pinned tag into <dir>, and stop unless the
+# tag is still the commit that was reviewed. Further arguments go to git
+# clone: --no-checkout lists the files without downloading them.
+# Usage: clone_omarchy_assets <repo> <tag> <commit> <dir> [git clone args]
+clone_omarchy_assets() {
+  local repo="$1" tag="$2" commit="$3" dir="$4" head
+  shift 4
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "${tag}" --filter=blob:none "$@" \
+    "${OMARCHY_GIT_BASE}/${repo}.git" "${dir}"
+  head=$(git -C "${dir}" rev-parse HEAD)
+  if [[ "${head}" != "${commit}" ]]; then
+    echo "${repo} ${tag} is no longer ${commit} but ${head};" >&2
+    echo "review what changed in it before updating its pinned commit" >&2
     exit 1
   fi
 }
