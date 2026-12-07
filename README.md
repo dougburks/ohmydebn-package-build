@@ -10,6 +10,7 @@ sudo gem install fpm
 `brotli` is needed by `build-package-ohmydebn-grok-build.sh` to unpack the Grok binary.
 `ffmpeg` (with its VP9 encoder, libvpx) is needed by `build-package-ohmydebn-themes-omarchy-intros.sh` to re-encode the intro clips.
 `build-package-ttfx.sh` builds from source with Debian's newer Rust (`rustc-web`, which replaces the default `rustc`), cross-compiling arm64: `sudo dpkg --add-architecture arm64 && sudo apt update && sudo apt install rustc-web cargo-web libstd-rust-web-dev:arm64 gcc-aarch64-linux-gnu`.
+`build-package-herdr-core.sh` and `build-package-herdr-app.sh` build from source the same way, plus Zig for the Ghostty library they vendor (`common.sh` downloads the pinned release and checks it). The app also needs the headers its window, GPU and font libraries build against, for both architectures: `sudo apt install pkg-config clang libclang-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libfontconfig-dev libfreetype-dev` and the same `-dev` packages with `:arm64`.
 `build-package-ohmydebn-neovim-plugins.sh` runs on amd64 only and needs `gcc-aarch64-linux-gnu` (the arm64 parsers are cross-compiled; `build-package-ttfx.sh` needs it too) and `unshare` (util-linux) for its offline check.
 
 ## Layout

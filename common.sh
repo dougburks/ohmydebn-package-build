@@ -201,6 +201,48 @@ clone_omarchy_assets() {
   fi
 }
 
+# Clone a repository at its pinned tag, with its submodules, into <dir>,
+# and stop unless the tag is still the commit that was reviewed: GitHub
+# publishes no digest for a tag, a tag can be moved, and a tag's source
+# tarball leaves submodules out. The submodules come at the commits the
+# tagged commit records, so pinning it pins them too.
+# Usage: clone_pinned <url> <tag> <commit> <dir>
+clone_pinned() {
+  local url="$1" tag="$2" commit="$3" dir="$4" head
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "${tag}" \
+    --recurse-submodules --shallow-submodules "${url}" "${dir}"
+  head=$(git -C "${dir}" rev-parse HEAD)
+  if [[ "${head}" != "${commit}" ]]; then
+    echo "${url} ${tag} is no longer ${commit} but ${head};" >&2
+    echo "check what changed before updating its pinned commit" >&2
+    exit 1
+  fi
+}
+
+# Zig, which Ghostty's terminal library needs to build (herdr-core and
+# herdr-app vendor Ghostty and build it with zig from their build.rs), at
+# the exact version Ghostty asks for. Debian has no Zig, so it comes from
+# ziglang.org, checked against the digest ziglang.org publishes for it
+# (https://ziglang.org/download/index.json). It runs on the amd64 build
+# machine and cross-compiles for arm64 itself.
+ZIG_VERSION="0.16.0"
+ZIG_SHA256="70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00"
+
+# Put the pinned Zig on PATH, with its cache in WORK_DIR.
+# Usage: use_zig
+use_zig() {
+  local name="zig-x86_64-linux-${ZIG_VERSION}"
+  if [[ ! -x "${WORK_DIR}/${name}/zig" ]]; then
+    echo "Downloading Zig ${ZIG_VERSION}"
+    wget -q -O "${WORK_DIR}/${name}.tar.xz" "https://ziglang.org/download/${ZIG_VERSION}/${name}.tar.xz"
+    echo "${ZIG_SHA256}  ${WORK_DIR}/${name}.tar.xz" | sha256sum -c --quiet -
+    tar -xJf "${WORK_DIR}/${name}.tar.xz" -C "${WORK_DIR}"
+    rm -f "${WORK_DIR}/${name}.tar.xz"
+  fi
+  export PATH="${WORK_DIR}/${name}:${PATH}"
+  export ZIG_GLOBAL_CACHE_DIR="${WORK_DIR}/zig-cache"
+}
+
 # Name the package and the version this build makes, before it downloads
 # or removes anything. With PRINT_PACKAGE_VERSION=1 it prints
 # "<package> <version>" and stops there: build-changed-packages.sh asks,
