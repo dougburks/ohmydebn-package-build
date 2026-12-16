@@ -7,7 +7,13 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # them. Packaged here rather than installed from Charm's apt repository so
 # users get a version that went through testing, and no third-party repo,
 # key or pin.
-VERSION="0.104.0"
+#
+# Its startup update check stays on on purpose. Crush has no switch for it
+# (checked through 1.0.0) and no self-update command: the check only shows
+# "Crush update available" in the status bar for ten seconds, and the
+# update comes with the next OhMyDebn update. Turning it off would mean
+# building Crush from source with a patch instead of shipping Charm's debs.
+VERSION="0.105.0"
 PACKAGE_NAME="crush"
 REPO="charmbracelet/crush"
 

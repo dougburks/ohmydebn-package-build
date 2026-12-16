@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="0.66.3"
+VERSION="0.67.0"
 DESC="A simple terminal UI for git commands"
 REPO="jesseduffield/lazygit"
 URL="https://github.com/${REPO}"

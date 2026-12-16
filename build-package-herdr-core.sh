@@ -16,14 +16,14 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="0.1.22"
+VERSION="0.1.23"
 # Package revision, for a rebuild of the same herdr-core version; reset it
 # to 1 for a new upstream VERSION.
 REVISION="1"
 # The commit tag v${VERSION} pointed at when it was reviewed; clone_pinned
 # stops if the tag has moved since. A new VERSION needs its own:
 #   git ls-remote https://github.com/herdrdev/herdr-core.git refs/tags/v<version>
-COMMIT="6e2984629fcd600b0165f69b2e5b0bda5985ec1c"
+COMMIT="d21484342a1431b018f41e753b328ad049983649"
 NAME="herdr-core"
 DESC="Terminals for programs and coding agents that stay alive (hc)"
 REPO="herdrdev/${NAME}"

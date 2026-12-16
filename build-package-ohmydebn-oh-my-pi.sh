@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="19.3.0"
+VERSION="19.4.10"
 NAME="omp"
 AUTHOR="can1357"
 DESC="Coding agent with the IDE wired in (Stencil Labs' fork of Pi)"
@@ -19,8 +19,11 @@ enter_work_dir
 # Each release ships a single self-contained binary per platform (only glibc
 # is linked dynamically) plus a SHA256SUMS.txt covering every asset, so each
 # download is checked against it. `omp update` never replaces this copy:
-# it updates through whichever installer owns the running binary, and a
-# root-owned file under /usr/lib is apt's.
+# it looks for omp on PATH, which this package doesn't put there, so it
+# fails, or, where bun is installed, installs a second omp into ~/.bun.
+# OhMyDebn turns off omp's update check and auto-update for each user
+# (ohmydebn-omp-updates-off in the ohmydebn repo), so nothing points
+# users at it.
 declare -A GH_ARCH=(
   [amd64]="x64"
   [arm64]="arm64"

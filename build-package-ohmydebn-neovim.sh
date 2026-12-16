@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="0.12.6"
+VERSION="0.12.7"
 TREE_SITTER_VERSION="0.27.1"
 # Bumped whenever the same Neovim version is rebuilt with changes (such as
 # a new tree-sitter), so apt upgrades existing installs. 1: tree-sitter 0.27.1.
