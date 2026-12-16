@@ -101,9 +101,11 @@ for ARCHITECTURE in amd64 arm64; do
   cat >"pkgroot${INSTALL_DIR}/ohmydebn-t3code-launch" <<EOF
 #!/bin/sh
 PATH="\${PATH}:${INSTALL_DIR}/agent-bin"
-# Packaged agents are updated by apt, never by themselves.
+# Packaged agents are updated by apt, never by themselves, nor say to
+# run their own update command (Pi's would fail on apt's copy).
 GROK_DISABLE_AUTOUPDATER=1
-export PATH GROK_DISABLE_AUTOUPDATER
+PI_SKIP_VERSION_CHECK=1
+export PATH GROK_DISABLE_AUTOUPDATER PI_SKIP_VERSION_CHECK
 # No usage data from T3 Code itself or from the Grok Build it starts,
 # unless the user chose a setting the tool's own way (OhMyDebn's helpers
 # say when; without them, it's off).
