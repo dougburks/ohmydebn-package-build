@@ -200,8 +200,12 @@ expect_not "newest release tag: crush, changed before it, isn't listed" "  crush
 FIRST=$(git -C "${BUILD}" rev-list --max-parents=0 HEAD)
 printf '%s\n' "ohmydebn-themes-omarchy 4.5.0+*" "ohmydebn-themes-omarchy-intros 4.5.0-2" \
   "ohmydebn-opencode-cli 2.0" >"${VERSIONS}"
+# An Architecture: all package is listed under each of the repo's
+# architectures, as reprepro lists it.
 printf '%s\n' "pkg-crush 1.0 amd64" "pkg-crush 1.0 arm64" \
-  "pkg-ohmydebn-themes-omarchy 4.5.0+65 all" "pkg-ohmydebn-themes-omarchy-intros 4.5.0-1 all" \
+  "pkg-ohmydebn-themes-omarchy 4.5.0+65 amd64" "pkg-ohmydebn-themes-omarchy 4.5.0+65 arm64" \
+  "pkg-ohmydebn-themes-omarchy 4.5.0+65 armhf" \
+  "pkg-ohmydebn-themes-omarchy-intros 4.5.0-1 amd64" "pkg-ohmydebn-themes-omarchy-intros 4.5.0-1 arm64" \
   "pkg-ohmydebn-opencode-cli 2.0 amd64" "pkg-ohmydebn-opencode-cli 1.9 arm64" \
   "pkg-opencode-desktop 1.0 amd64" >"${TESTING}"
 got=$(FAIL_QUERY=opencode-desktop run --list --since "${FIRST}")
@@ -214,10 +218,20 @@ got=$(FAIL_QUERY=opencode-desktop run --since "${FIRST}")
 expect "in testing: a run builds only the rest" 0 \
   $'--- log\nbuild ohmydebn-opencode-cli SKIP_UPLOAD=1\nbuild opencode-desktop SKIP_UPLOAD=1\nbuild velo SKIP_UPLOAD=1\nbuild ohmydebn-themes-omarchy-intros SKIP_UPLOAD=1\nupload' "${got}"
 : >"${VERSIONS}"
-printf '%s\n' "pkg-crush 1.0 all" "pkg-ohmydebn-opencode-cli 1.0 all" "pkg-opencode-desktop 1.0 all" \
-  "pkg-ohmydebn-themes-omarchy 1.0 all" "pkg-ohmydebn-themes-omarchy-intros 1.0 all" >"${TESTING}"
+for p in pkg-crush pkg-ohmydebn-opencode-cli pkg-opencode-desktop pkg-ohmydebn-themes-omarchy \
+  pkg-ohmydebn-themes-omarchy-intros; do
+  printf '%s 1.0 amd64\n%s 1.0 arm64\n' "${p}" "${p}"
+done >"${TESTING}"
 got=$(run --list --since "${FIRST}" --from opencode-desktop)
 expect "--from a package left out as in testing: still accepted" 0 $'To build, in order:\n  velo\nexit 0' "${got}"
+: >"${TESTING}"
+
+# crush at the version its script builds, but only for amd64 (a build that
+# failed partway): built, not left out as already in testing.
+printf '%s\n' "pkg-crush 1.0 amd64" >"${TESTING}"
+got=$(run --list --since "${FIRST}")
+expect_not "in testing for amd64 only: not left out" "  crush (pkg-crush 1.0)" "${got}"
+expect "in testing for amd64 only: built" 0 "  crush" "${got}"
 : >"${TESTING}"
 
 echo "# changed" >>"${BUILD}/common.sh"

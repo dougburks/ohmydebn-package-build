@@ -143,11 +143,17 @@ fi
 # package_version line (see common.sh); a script without one (mint,
 # spice-vdagent) isn't asked, since asking runs it, and is built as before.
 TESTING_REPO="${TESTING_REPO:-${GIT_ROOT}/ohmydebn-packages-testing}"
-# Prints the version testing has when every architecture has it.
+# Prints the version testing has when every architecture has it: amd64
+# and arm64, both of which OhMyDebn builds (reprepro lists an
+# Architecture: all package under each of the repo's architectures). A
+# build that failed partway can leave amd64 alone, and counting that as
+# built skipped the rebuild arm64 needed.
 # Usage: in_testing <package> <version, or a glob>
 in_testing() {
-  local versions
-  versions=$(reprepro -b "${TESTING_REPO}" list trixie "$1" 2>/dev/null | awk '{print $NF}' | sort -u)
+  local listing versions
+  listing=$(reprepro -b "${TESTING_REPO}" list trixie "$1" 2>/dev/null)
+  grep -q '|amd64: ' <<<"${listing}" && grep -q '|arm64: ' <<<"${listing}" || return 1
+  versions=$(awk '{print $NF}' <<<"${listing}" | sort -u)
   [[ -n "${versions}" && "${versions}" != *$'\n'* ]] || return 1
   # shellcheck disable=SC2053 # the version may be a glob
   [[ "${versions}" == $2 ]] || return 1

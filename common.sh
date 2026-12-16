@@ -290,7 +290,22 @@ include_testing() {
 # twice per upload once the backup below was added. Asked here once and
 # handed to rclone the way it documents, in RCLONE_CONFIG_PASS. Not asked
 # when the shell already gives rclone the password (see README.md).
+#
+# A password exported in the shell is taken out of the environment as soon
+# as a script loads this, and given back only to rclone: build steps run
+# third-party code (cargo build scripts, Zig's fetches, plugin build hooks,
+# Mason, fpm), and with the rclone config the password is write access to
+# the public buckets. RCLONE_PASSWORD_COMMAND, which README.md recommends,
+# never puts it in the environment at all.
+if [ -n "${RCLONE_CONFIG_PASS:-}" ]; then
+  OHMYDEBN_RCLONE_PASS="${RCLONE_CONFIG_PASS}"
+  unset RCLONE_CONFIG_PASS
+fi
 rclone_config_pass() {
+  if [ -n "${OHMYDEBN_RCLONE_PASS:-}" ]; then
+    export RCLONE_CONFIG_PASS="${OHMYDEBN_RCLONE_PASS}"
+    return
+  fi
   [ -n "${RCLONE_CONFIG_PASS:-}${RCLONE_PASSWORD_COMMAND:-}" ] && return
   grep -q '^# Encrypted rclone configuration File' "$(rclone config file | tail -1)" 2>/dev/null || return 0
   read -rsp "Enter rclone configuration password: " RCLONE_CONFIG_PASS
@@ -325,5 +340,10 @@ upload_testing() {
   fi
   echo
   echo "Uploading testing repo"
-  "${BUILD_DIR}/upload-to-repo-testing.sh"
+  # The password from the shell, if one was set, for the upload alone.
+  if [ -n "${OHMYDEBN_RCLONE_PASS:-}" ]; then
+    RCLONE_CONFIG_PASS="${OHMYDEBN_RCLONE_PASS}" "${BUILD_DIR}/upload-to-repo-testing.sh"
+  else
+    "${BUILD_DIR}/upload-to-repo-testing.sh"
+  fi
 }
