@@ -5,3 +5,8 @@
 # need to check for new versions itself - its own updater would replace
 # the package's copy with the standalone installer (curl | sh).
 check_for_update_on_startup = false
+
+# No OpenAI analytics, which also turns off Codex's Statsig metrics. To
+# send them, put `[analytics]` and `enabled = true` in your own config.toml.
+[analytics]
+enabled = false

@@ -103,7 +103,11 @@ for ARCHITECTURE in amd64 arm64; do
 PATH="\${PATH}:${INSTALL_DIR}/agent-bin"
 # Packaged agents are updated by apt, never by themselves.
 GROK_DISABLE_AUTOUPDATER=1
-export PATH GROK_DISABLE_AUTOUPDATER
+# No usage data from T3 Code itself or from the Grok Build it starts,
+# unless the user set these themselves (true turns them back on).
+T3CODE_TELEMETRY_ENABLED="\${T3CODE_TELEMETRY_ENABLED:-false}"
+GROK_TELEMETRY_ENABLED="\${GROK_TELEMETRY_ENABLED:-false}"
+export PATH GROK_DISABLE_AUTOUPDATER T3CODE_TELEMETRY_ENABLED GROK_TELEMETRY_ENABLED
 exec ${INSTALL_DIR}/AppRun "\$@"
 EOF
   chmod 755 "pkgroot${INSTALL_DIR}/ohmydebn-t3code-launch"
