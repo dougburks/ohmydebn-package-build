@@ -3,10 +3,9 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="2.5.0"
+VERSION="3.0.2"
 # Package revision, for a rebuild of the same cliamp version. Reset it to 1
-# for a new upstream VERSION. 1: rebuilt without group write on its files
-# (built before common.sh's umask, they were group-writable once installed).
+# for a new upstream VERSION.
 REVISION="1"
 NAME="cliamp"
 DESC="Retro terminal music player inspired by Winamp"

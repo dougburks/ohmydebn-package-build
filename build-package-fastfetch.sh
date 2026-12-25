@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="2.72.0"
+VERSION="2.73.1"
 PACKAGE_NAME="fastfetch"
 REPO="fastfetch-cli/fastfetch"
 

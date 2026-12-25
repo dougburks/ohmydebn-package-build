@@ -9,11 +9,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # key or pin.
 #
 # Its startup update check stays on on purpose. Crush has no switch for it
-# (checked through 1.0.0) and no self-update command: the check only shows
+# (checked through 1.1.0) and no self-update command: the check only shows
 # "Crush update available" in the status bar for ten seconds, and the
 # update comes with the next OhMyDebn update. Turning it off would mean
 # building Crush from source with a patch instead of shipping Charm's debs.
-VERSION="0.105.0"
+VERSION="1.1.0"
 PACKAGE_NAME="crush"
 REPO="charmbracelet/crush"
 

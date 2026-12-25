@@ -3,12 +3,12 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="1.19.0"
+VERSION="1.19.1"
 AUTHOR="localsend"
 NAME="localsend"
 REPO="${AUTHOR}/${NAME}"
 
-# Upstream's version adds its build number (1.19.0+65).
+# Upstream's version adds its build number (1.19.0+65, say).
 package_version "${NAME}" "${VERSION}+*"
 rm -f "${STAGING_DIR}"/LocalSend*.deb
 enter_work_dir
