@@ -116,9 +116,10 @@ for name in "${CHANGED[@]}"; do
 done
 
 # Name order, except that the intros must come after the themes package
-# they read (plain sorting puts "-intros" before ".sh").
+# they read (plain sorting puts "-intros" before ".sh"). With nothing
+# to build, printf still prints an empty line, which isn't a package.
 mapfile -t BUILD < <(printf '%s\n' "${BUILD[@]}" | sort -u |
-  awk '$0 == "ohmydebn-themes-omarchy-intros" {late = $0; next} {print} END {if (late) print late}')
+  awk '$0 == "" {next} $0 == "ohmydebn-themes-omarchy-intros" {late = $0; next} {print} END {if (late) print late}')
 
 if [[ -n "${FROM}" ]]; then
   for i in "${!BUILD[@]}"; do

@@ -174,6 +174,20 @@ got=$(run --list --since HEAD)
 expect "--since: compares against the given ref" 0 $'  ohmydebn-opencode-cli\n  ohmydebn-themes-omarchy\n  opencode-desktop\n  velo' "${got}"
 expect_not "--since HEAD: crush's committed change doesn't count" "  crush" "${got}"
 
+# Nothing changed but ohmydebn's own script, then nothing at all.
+git -C "${BUILD}" stash push -q -- build-package-ohmydebn-opencode-cli.sh build-package-ohmydebn-themes-omarchy.sh
+mv "${BUILD}/build-package-velo.sh" "${SCRATCH}/velo.sh"
+got=$(run --since HEAD)
+expect "only ohmydebn changed: nothing to build" 0 "No changed packages to build." "${got}"
+expect_not "only ohmydebn changed: nothing uploaded" $'\nupload' "${got}"
+git -C "${BUILD}" stash push -q -- build-package-ohmydebn.sh
+got=$(run --since HEAD)
+expect "nothing changed: nothing to build" 0 "No changed packages to build." "${got}"
+expect_not "nothing changed: no error about a nameless script" "build-package-.sh" "${got}"
+git -C "${BUILD}" stash pop -q
+git -C "${BUILD}" stash pop -q
+mv "${SCRATCH}/velo.sh" "${BUILD}/build-package-velo.sh"
+
 got=$(OHMYDEBN_DIR="${SCRATCH}/nowhere" bash -c '"$1" --list </dev/null 2>&1; echo "exit $?"' _ "${BUILD}/build-changed-packages.sh")
 expect "no ohmydebn tag: asks for --since" 1 "pass --since" "${got}"
 
