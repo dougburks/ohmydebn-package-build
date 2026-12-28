@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 VERSION="0.1.17"
 # Packaging revision: bump it when only this script's packaging changes
 # (so apt sees an upgrade), and reset it to 1 for a new upstream VERSION.
-REVISION="1"
+REVISION="2"
 PACKAGE_VERSION="${VERSION}-ohmydebn${REVISION}"
 NAME="t3code"
 AUTHOR="pingdotgg"
@@ -56,6 +56,40 @@ print(shoff + shentsize * shnum)
 EOF
 }
 
+# T3 Code sends usage data and diagnostic traces unless
+# T3CODE_TELEMETRY_ENABLED says otherwise. Our launcher sets that, but the app
+# also writes a `t3` command into ~/.local/bin on a new user's first start (and
+# rewrites the script behind it at every start), which runs the bundled server
+# without our launcher. So the default itself is turned off, in the app's code:
+# the user's T3CODE_TELEMETRY_ENABLED=true still turns it on, however T3 Code
+# is started. Each replacement is padded to the length it replaces, since the
+# asar's header records where every file starts. Stops when the code no longer
+# looks as expected: find the new default then, rather than dropping this.
+telemetry_off_by_default() {
+  python3 -I - "$1" <<'EOF'
+import re, sys
+path = sys.argv[1]
+with open(path, "rb") as f:
+    data = f.read()
+size = len(data)
+PATCHES = [
+    # The usage data's default: on, except in CI.
+    ("usage data", 1, rb"(T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING===`1`,(\w+)=)(!\w+\(\w+\))(?=,\w+=\w+\(\w+\.enabled,\(\)=>\2\))"),
+    # The diagnostic traces' default, the same: in the desktop app's code and
+    # in the server's.
+    ("diagnostic traces", 2, rb"(\w+\.value ?\?\? ?)()(!isCiEnvironment\(\w+\))"),
+]
+for name, expected, pattern in PATCHES:
+    data, count = re.subn(pattern, lambda m: m[1] + b"!1".ljust(len(m[3])), data)
+    if count != expected:
+        sys.exit(f"T3 Code's default for its {name} was found {count} times, not {expected}")
+assert len(data) == size
+with open(path, "wb") as f:
+    f.write(data)
+print("Usage data and diagnostic traces: off by default")
+EOF
+}
+
 for ARCHITECTURE in amd64 arm64; do
   APPIMAGE="T3-Code-${GH_ARCH[${ARCHITECTURE}]}.AppImage"
   YML="${UPDATER_YML[${ARCHITECTURE}]}"
@@ -83,6 +117,7 @@ for ARCHITECTURE in amd64 arm64; do
 
   mkdir -p "pkgroot${INSTALL_DIR}" pkgroot/usr/share/applications
   cp -a squashfs-root/. "pkgroot${INSTALL_DIR}/"
+  telemetry_off_by_default "pkgroot${INSTALL_DIR}/resources/app.asar"
 
   # T3 Code finds each agent by its usual command name on PATH (opencode,
   # codex, grok, pi, claude). Claude Code's own package puts claude on PATH,
@@ -105,7 +140,10 @@ PATH="\${PATH}:${INSTALL_DIR}/agent-bin"
 # run their own update command (Pi's would fail on apt's copy).
 GROK_DISABLE_AUTOUPDATER=1
 PI_SKIP_VERSION_CHECK=1
-export PATH GROK_DISABLE_AUTOUPDATER PI_SKIP_VERSION_CHECK
+# The app registers itself for t3code:// links with what this names; without
+# it, a link starts the app without this launcher.
+T3CODE_DESKTOP_LAUNCHER_PATH=${INSTALL_DIR}/ohmydebn-t3code-launch
+export PATH GROK_DISABLE_AUTOUPDATER PI_SKIP_VERSION_CHECK T3CODE_DESKTOP_LAUNCHER_PATH
 # No usage data from T3 Code itself or from the Grok Build it starts,
 # unless the user chose a setting the tool's own way (OhMyDebn's helpers
 # say when; without them, it's off).
