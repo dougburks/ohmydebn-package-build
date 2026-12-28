@@ -3,10 +3,11 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="0.12.7"
-TREE_SITTER_VERSION="0.27.1"
+VERSION="0.13.0"
+TREE_SITTER_VERSION="0.27.3"
 # Bumped whenever the same Neovim version is rebuilt with changes (such as
-# a new tree-sitter), so apt upgrades existing installs. 1: tree-sitter 0.27.1.
+# a new tree-sitter), so apt upgrades existing installs, and set back to 1
+# for a new Neovim version.
 REVISION="1"
 DESC="Neovim, a Vim-based text editor (upstream release)"
 PACKAGE_NAME="ohmydebn-neovim"
@@ -59,6 +60,17 @@ for ARCHITECTURE in amd64 arm64; do
   ln -s "../lib/${PACKAGE_NAME}/bin/nvim" pkgroot/usr/bin/nvim
   gunzip -c "${TREE_SITTER_GZ}" >pkgroot/usr/bin/tree-sitter
 
+  # :checkhealth asks GitHub for Neovim's newest release and warns when this
+  # one is older. apt updates it here, so that check is off, through the
+  # switch Neovim has for its own tests. The build stops if it's gone, since
+  # the warning would quietly be back.
+  HEALTH=pkgroot"${INSTALL_DIR}"/share/nvim/runtime/lua/vim/health/health.lua
+  sed -i 's/^M\._skip_update_check = false$/M._skip_update_check = true/' "${HEALTH}"
+  grep -qxF 'M._skip_update_check = true' "${HEALTH}" || {
+    echo "Neovim's switch for its update check has changed: see ${HEALTH#pkgroot}" >&2
+    exit 1
+  }
+
   # The same small wrappers Debian ships for the ex, view and vimdiff
   # alternatives.
   printf '#!/bin/sh\nexec /usr/bin/nvim -e "$@"\n' >pkgroot"${LIBEXEC_DIR}"/ex
@@ -66,9 +78,11 @@ for ARCHITECTURE in amd64 arm64; do
   printf '#!/bin/sh\nexec /usr/bin/nvim -d "$@"\n' >pkgroot"${LIBEXEC_DIR}"/vimdiff
 
   # The man page (also the editor alternative's man page), desktop entry and
-  # icon go where the system looks for them.
+  # icon go where the system looks for them. The desktop entry keeps the name
+  # it had before 0.13 (and has in Debian's package): a user's default editor
+  # and pinned launchers refer to it by that name.
   gzip -9n -c pkgroot"${INSTALL_DIR}"/share/man/man1/nvim.1 >pkgroot/usr/share/man/man1/nvim.1.gz
-  mv pkgroot"${INSTALL_DIR}"/share/applications/nvim.desktop pkgroot/usr/share/applications/
+  mv pkgroot"${INSTALL_DIR}"/share/applications/org.neovim.nvim.desktop pkgroot/usr/share/applications/nvim.desktop
   mv pkgroot"${INSTALL_DIR}"/share/icons/hicolor/128x128/apps/nvim.png pkgroot/usr/share/icons/hicolor/128x128/apps/
   rm -rf pkgroot"${INSTALL_DIR}"/share/{man,applications,icons}
   wget -q -O pkgroot/usr/share/doc/${PACKAGE_NAME}/LICENSE.txt "https://raw.githubusercontent.com/neovim/neovim/v${VERSION}/LICENSE.txt"

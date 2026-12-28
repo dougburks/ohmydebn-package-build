@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # The date this plugin set was tested. Bump it whenever lazy-lock.json in
 # ../ohmydebn/config/nvim changes: install/config/nvim.sh refreshes each
 # user's plugins when the package's lockfile changes.
-VERSION="2026.9.26"
+VERSION="2026.12.28"
 DESC="OhMyDebn's tested LazyVim plugins, parsers and tools for Neovim"
 PACKAGE_NAME="ohmydebn-neovim-plugins"
 URL="https://github.com/dougburks/ohmydebn"
@@ -335,14 +335,15 @@ end))
 EOF
 
 # The arm64 launch: tree-sitter compiles with the cross compiler, minus the
-# host's -m64 that tree-sitter adds and aarch64 gcc rejects. tree-sitter then
-# loads the new parser to check it, which can't work for an arm64 library on
-# this host, so a build that produced one counts as a success.
+# host's -m64 and (since 0.27.3) -march=x86-64 that tree-sitter adds and
+# aarch64 gcc rejects. tree-sitter then loads the new parser to check it,
+# which can't work for an arm64 library on this host, so a build that produced
+# one counts as a success.
 mkdir -p arm64-bin
 cat >arm64-bin/cc <<'EOF'
 #!/bin/bash
 args=()
-for a in "$@"; do [[ $a == -m64 ]] || args+=("$a"); done
+for a in "$@"; do [[ $a == -m64 || $a == -march=x86-64* ]] || args+=("$a"); done
 exec aarch64-linux-gnu-gcc "${args[@]}"
 EOF
 cat >arm64-bin/tree-sitter <<EOF
