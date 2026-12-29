@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-VERSION="3.0.2"
+VERSION="3.1.0"
 # Package revision, for a rebuild of the same cliamp version. Reset it to 1
 # for a new upstream VERSION.
 REVISION="1"
