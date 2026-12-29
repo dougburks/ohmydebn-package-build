@@ -4,8 +4,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 # The date this plugin set was tested. Bump it whenever lazy-lock.json in
-# ../ohmydebn/config/nvim changes: install/config/nvim.sh refreshes each
-# user's plugins when the package's lockfile changes.
+# ../ohmydebn/config/nvim changes:
+# install/finalization/nvim-plugins.sh refreshes each user's plugins when
+# the package's lockfile changes.
 VERSION="2026.12.28"
 DESC="OhMyDebn's tested LazyVim plugins, parsers and tools for Neovim"
 PACKAGE_NAME="ohmydebn-neovim-plugins"
