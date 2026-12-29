@@ -24,8 +24,9 @@ NVIM_NEXT_MINOR="${NVIM_MINOR%.*}.$((${NVIM_MINOR#*.} + 1))"
 package_version "${PACKAGE_NAME}" "${VERSION}"
 
 # Every plugin, parser and Mason tool a user's LazyVim needs, installed ahead
-# of time so Neovim downloads nothing: nvim.sh copies this tree into each
-# user's ~/.config/nvim and ~/.local/share/nvim, where lazy.nvim, Mason and
+# of time so Neovim downloads nothing: install/config/nvim.sh and
+# install/finalization/nvim-plugins.sh copy this tree into each user's
+# ~/.config/nvim and ~/.local/share/nvim, where lazy.nvim, Mason and
 # nvim-treesitter manage it as usual (the approach Omarchy's omarchy-nvim
 # takes). The plugins come from the lockfile committed in the ohmydebn repo;
 # LAZY_UPDATE=1 instead updates them to their latest versions and writes the
